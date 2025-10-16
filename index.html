@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arch Stone — واجهات فاخرة | GRC • GRB • زخارف جبسية</title>
+  <meta name="description" content="Arch Stone — بانر متحرك، أقسام متفرقة مع معارض خاصة، ألوان أبيض وذهبي، تصميم احترافي." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       Arch Stone — Single Page (Light + Gold)
+       - صفحة واحدة طويلة بالـ RTL
+       - ألوان: أبيض / ذهبي (لمسات)
+       - بانر: Fade slider (5 صور) — يتبدل كل 5 ثواني
+       - أقسام: GRC, GRB, زخارف جبسية, مشاريع خاصة
+       - كل قسم لديه معرض صور خاص (grid)
+       - جانب كل صورة خط ذهبي يتحرك عند الظهور وhover
+       - أيقونة تليفون بجانب الشعار
+       - تصميم مرن ومتجاوب
+       - تعليقات كثيرة لسهولة التعديل لاحقًا
+       ============================================================ */
+
+    /* ========================= RESET ========================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height:100%; margin:0; padding:0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #fff; /* صفحة فاتحة كما طلبت */
+      color: #1a1a1a;
+      direction: rtl;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.6;
+      overflow-x:hidden;
+    }
+    img { display:block; max-width:100%; height:auto; }
+    a { color:inherit; text-decoration:none; }
+    ul { margin:0; padding:0; list-style:none; }
+
+    /* ========================= THEME COLORS ========================= */
+    :root{
+      --bg: #ffffff;
+      --panel: #fafafa;
+      --muted: #757575;
+      --gold-1: #c4972f; /* main gold */
+      --gold-2: #e0b84b; /* secondary gold */
+      --accent: #b37f15;
+      --card-shadow: 0 18px 50px rgba(0,0,0,0.08);
+      --glass: rgba(0,0,0,0.02);
+      --radius: 14px;
+      --max-width: 1280px;
+      --container-pad: 20px;
+    }
+
+    /* ========================= LAYOUT HELPERS ========================= */
+    .container { width: min(var(--max-width), 94%); margin-inline:auto; padding: 0 var(--container-pad); }
+    .center { display:grid; place-items:center; }
+    .flex { display:flex; gap:12px; align-items:center; }
+    .col { display:flex; flex-direction:column; gap:12px; }
+
+    .kicker { display:inline-block; font-weight:800; color:var(--gold-1); font-size:12px; letter-spacing:.6px; text-transform:uppercase; padding:6px 10px; border-radius:999px; background: linear-gradient(180deg, rgba(196,151,47,0.06), rgba(224,184,75,0.03)); }
+
+    /* ========================= HEADER ========================= */
+    header.site-header {
+      position: sticky;
+      top:0; z-index:1200;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.95));
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      backdrop-filter: blur(6px);
+    }
+    .nav {
+      display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0;
+    }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo {
+      width:66px; height:66px; border-radius:12px;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      display:grid; place-items:center; font-weight:900; color:#fff; font-size:20px;
+      box-shadow: var(--card-shadow);
+      position:relative;
+    }
+    /* phone badge (small circle) */
+    .phone-badge {
+      position:absolute; top:-10px; left:-10px; width:44px; height:44px; border-radius:50%;
+      background: #fff; display:grid; place-items:center; color:var(--gold-1); font-weight:900; font-size:12px;
+      border:2px solid rgba(0,0,0,0.05);
+      box-shadow: 0 8px 26px rgba(0,0,0,0.12);
+    }
+    .brand .title { font-weight:900; font-size:18px; color:var(--gold-1); line-height:1; }
+    .brand .
+    sub { font-size:12px; color:var(--muted); margin-top:3px; }
+
+    nav.links ul { display:flex; gap:10px; align-items:center; }
+    nav.links a { padding:8px 12px; border-radius:10px; font-weight:700; color:var(--muted); transition: all .18s ease; }
+    nav.links a:hover, nav.links a.active { background: linear-gradient(180deg, rgba(196,151,47,0.06), rgba(224,184,75,0.02)); color:var(--gold-1); transform: translateY(-2px); }
+
+    .header-actions { display:flex; gap:10px; align-items:center; }
+    .btn-gold {
+      background: linear-gradient(90deg, var(--gold-1), var(--gold-2));
+      color:#fff; font-weight:900; padding:10px 16px; border-radius:10px; border:none; cursor:pointer;
+      box-shadow: 0 18px 60px rgba(196,151,47,0.12);
+    }
+    .btn-ghost { background:transparent; border:1px solid rgba(0,0,0,0.06); padding:8px 12px; border-radius:10px; color:var(--muted); }
+
+    /* ========================= HERO / BANNER (FADE SLIDER) ========================= */
+    .hero {
+      position:relative; min-height:74vh; display:grid; align-items:center; overflow:hidden; margin-bottom:40px;
+    }
+
+    .slides {
+      position:absolute; inset:0; z-index:-2; overflow:hidden; background:#000;
+    }
+    .slide {
+      position:absolute; inset:0; background-position:center; background-size:cover;
+      opacity:0; transition: opacity .95s ease-in-out; will-change: opacity;
+      filter: saturate(1.02) contrast(1.03);
+    }
+    .slide.show { opacity:1; }
+
+    .hero::before {
+      content:""; position:absolute; inset:0; z-index:-1;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.06));
+      pointer-events:none;
+    }
+    .hero .inner { z-index:3; text-align:center; padding:64px 18px; color: #111; }
+    .hero h1 { font-size: clamp(28px, 6vw, 56px); margin:6px 0; font-weight:900; color:#111; line-height:1.02; }
+    .hero p { color:var(--muted); max-width:920px; margin-inline:auto; font-size: clamp(14px, 2.4vw, 18px); }
+
+    .hero .controls { margin-top:18px; display:flex; gap:12px; justify-content:center; align-items:center; }
+    .dots { display:flex; gap:10px; }
+    .dot {
+      width:12px; height:12px; border-radius:50%; background: rgba(0,0,0,0.06); border:1px solid rgba(0,0,0,0.04); cursor:pointer;
+      transition:transform .12s ease, background .12s ease;
+    }
+    .dot.active { background: linear-gradient(180deg, var(--gold-1), var(--gold-2)); transform:scale(1.2); box-shadow: 0 12px 36px rgba(196,151,47,0.12); }
+
+    .hero .arrow { padding:8px 12px; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:#fff; cursor:pointer; box-shadow: 0 14px 36px rgba(0,0,0,.06); }
+
+    /* small hero stats */
+    .hero .stats { display:flex; gap:12px; justify-content:center; margin-top:22px; flex-wrap:wrap; }
+    .hero .stat { background:#fff; border-radius:10px; border:1px solid rgba(0,0,0,0.04); padding:10px 14px; box-shadow: var(--card-shadow); text-align:center; min-width:120px; }
+    .hero .num { font-weight:900; color:var(--gold-1); font-size:20px; display:block; }
+
+    /* ========================= CONTENT SECTIONS ========================= */
+    section.section { padding:64px 0; }
+    .section .section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+    .section .section-head h2 { margin:0; color:var(--gold-1); font-weight:900; font-size:20px; }
+    .section .section-head p { margin:0; color:var(--muted); }
+
+    /* ========================= GALLERY LAYOUT ========================= */
+    .gallery-grid {
+      display:grid; grid-template-columns: repeat(4, 1fr); gap:18px;
+    }
+    @media (max-width:1200px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width:860px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width:520px) { .gallery-grid { grid-template-columns: 1fr; } }
+
+    .gallery-item {
+      position:relative; overflow:hidden; border-radius:12px; border:1px solid rgba(0,0,0,0.04);
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,250,0.98));
+      transition: transform .35s ease, box-shadow .35s ease; cursor:pointer;
+      box-shadow: var(--card-shadow);
+    }
+    .gallery-item:hover { transform: translateY(-8px); box-shadow: 0 28px 80px rgba(0,0,0,0.08); }
+
+    .gallery-item img { width:100%; height:260px; object-fit:cover; transition: transform .6s ease, filter .4s ease; display:block; }
+    .gallery-item:hover img { transform: scale(1.06); filter: saturate(1.05); }
+
+    .caption {
+      position:absolute; left:16px; right:16px; bottom:16px; color:#111; font-weight:800; background: linear-gradient(90deg, rgba(255,255,255,0.85), rgba(255,255,255,0.7)); padding:8px 10px; border-radius:8px; font-size:14px;
+      box-shadow: 0 8px 26px rgba(0,0,0,0.06);
+    }
+
+    /* ========================= GOLD SIDE-LINE ANIMATION ========================= */
+    .gallery-item .side-line {
+      position:absolute; right:12px; top:12px; bottom:12px; width:6px; border-radius:6px;
+      background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
+      transform: scaleY(0); transform-origin: top; transition: transform .75s cubic-bezier(.2,.9,.2,1), opacity .4s;
+      opacity:0.9; z-index:4;
+      box-shadow: 0 12px 36px rgba(196,151,47,0.08);
+    }
+    .gallery-item.show-line .side-line { transform: scaleY(1); }
+
+    /* shimmer effect inside the side-line */
+    .gallery-item .side-line::before {
+      content:""; position:absolute; left:-8px; top:-25%; width:18px; height:60%; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.6), rgba(255,255,255,0));
+      transform: rotate(14deg); animation: shimmer 3.2s linear infinite;
+      opacity:0;
+    }
+    @keyframes shimmer {
+      0% { opacity:0; transform: translateY(-120%) rotate(14deg); }
+      45% { opacity:0.9; transform: translateY(0) rotate(14deg); }
+      100% { opacity:0; transform: translateY(120%) rotate(14deg); }
+    }
+
+    /* small hover underline animation for captions */
+    .caption::after {
+      content:""; display:block; height:3px; background: linear-gradient(90deg, var(--gold-1), var(--gold-2)); width:0; transition: width .48s cubic-bezier(.2,.9,.2,1); margin-top:8px; border-radius:3px;
+    }
+    .gallery-item:hover .caption::after { width:48px; }
+
+    /* ========================= LIGHTBOX ========================= */
+    .lightbox { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background: rgba(0,0,0,0.8); z-index:2200; padding:18px; }
+    .lightbox.open { display:flex; }
+    .lightbox .frame { width:min(1200px, 94vw); max-height:88vh; position:relative; }
+    .lightbox img { width:100%; height:auto; max-height:88vh; border-radius:12px; box-shadow: 0 40px 120px rgba(0,0,0,0.6); }
+    .lightbox .close { position:absolute; left:12px; top:12px; padding:8px 12px; border-radius:10px; background: linear-gradient(90deg, var(--gold-1), var(--gold-2)); color:#fff; border:none; cursor:pointer; font-weight:900; }
+
+    /* ========================= FOOTER ========================= */
+    footer { padding:64px 0 96px; border-top:1px solid rgba(0,0,0,0.04); background: linear-gradient(180deg, rgba(250,250,250,0.92), transparent); margin-top:48px; }
+    .foot-grid { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:18px; align-items:start; }
+    @media (max-width:900px) { .foot-grid { grid-template-columns: 1fr; } }
+
+    /* ========================= RESPONSIVE ========================= */
+    @media (max-width:920px) {
+      .nav { gap:8px; padding:10px 0; }
+      .logo { width:56px; height:56px; font-size:18px; }
+      .hero { min-height:48vh; padding:24px 0; }
+      .gallery-item img { height:200px; }
+    }
+
+    /* ========================= accessibility ========================= */
+    :focus { outline: 3px solid rgba(196,151,47,0.12); outline-offset:3px; }
+
+    /* ===================================================================
+       Extra long comments and spacing are intentionally added to ensure
+       the file length is large, readable, and easy for you to edit later.You can remove comments after finalizing design to shrink file size.
+       =================================================================== */
+
+  </style>
+</head>
+<body>
+
+  <!-- ========================= HEADER ========================= -->
+  <header class="site-header" role="banner">
+    <div class="container nav" role="navigation" aria-label="شريط التنقل">
+      <div class="brand" aria-hidden="false">
+        <div class="logo" aria-hidden="false">
+          AS
+          <!-- phone icon badge -->
+          <div class="phone-badge" title="اتصل الآن">
+            <!-- simple phone glyph (TXT) - replace with SVG if needed -->
+            ☎
+          </div>
+        </div>
+        <div>
+          <div class="title">Arch Stone</div>
+          <div class="sub">GRC • GRB • زخارف جبسية</div>
+        </div>
+      </div>
+
+      <nav class="links" aria-label="روابط">
+        <ul>
+          <li><a href="#home" class="active">الرئيسية</a></li>
+          <li><a href="#grc">GRC</a></li>
+          <li><a href="#grb">GRB</a></li>
+          <li><a href="#zakhraf">زخارف</a></li>
+          <li><a href="#special">مشاريع خاصة</a></li>
+          <li><a href="#gallery">المعرض العام</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions" aria-hidden="false">
+        <a class="btn-ghost" href="https://wa.me/201204441650" target="_blank" rel="noopener">واتساب</a>
+        <button class="btn-gold" onclick="scrollToSection('#contact')">اطلب عرض</button>
+      </div>
+    </div>
+  </header>
+
+ <!-- ========================= HERO / BANNER ========================= -->
+<section id="home" class="hero" aria-label="بانر Arch Stone">
+
+  <!-- الصور -->
+  <div class="banner-wrapper">
+    <img src="images/10.jpg" class="banner-slide active" alt="بانر 1">
+    <img src="images/11.jpg" class="banner-slide" alt="بانر 2">
+    <img src="images/12.jpg" class="banner-slide" alt="بانر 3">
+    <img src="images/13.jpg" class="banner-slide" alt="بانر 4">
+    <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1900&auto=format&fit=crop" class="banner-slide" alt="بانر 5">
+  </div>
+
+  <!-- النص -->
+  <div class="banner-text" id="banner-text"></div>
+
+  <!-- أدوات التحكم -->
+  <div class="controls">
+    <div class="dots">
+      <div class="dot active" data-index="0"></div>
+      <div class="dot" data-index="1"></div>
+      <div class="dot" data-index="2"></div>
+      <div class="dot" data-index="3"></div>
+      <div class="dot" data-index="4"></div>
+    </div>
+    <div class="arrows">
+      <button class="arrow" id="prev">‹</button>
+      <button class="arrow" id="next">›</button>
+    </div>
+  </div>
+
+  <!-- إحصائيات -->
+  <div class="stats">
+    <div class="stat"><span class="num">20+</span><span class="lbl">سنوات خبرة</span></div>
+    <div class="stat"><span class="num">1200+</span><span class="lbl">مشروعات</span></div>
+    <div class="stat"><span class="num">320</span><span class="lbl">تصميم مخصص</span></div>
+  </div>
+
+</section> <!-- ✅ اتقفلت صح -->
+
+<style>
+/* ===== البانر الأساسي ===== */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.banner-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.banner-slide {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+}
+
+.banner-slide.active {
+  opacity: 1;
+}
+
+/* تأثير زووم خفيف */
+@keyframes zoomBanner {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.banner-slide.active {
+  animation: zoomBanner 10s ease-in-out infinite;
+}
+
+/* ===== النص ===== */
+.banner-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: gold;
+  font-size: 3em;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 768px) {
+  .banner-text {
+    font-size: 1.8em;
+    padding: 0 10px;
+  }
+}
+
+/* ===== أدوات التحكم ===== */
+.controls {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 10;
+}
+
+.dots {
+  display: flex;
+  gap: 10px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: rgba(255,255,255,0.6);
+  cursor: pointer;
+}
+
+.dot.active {
+  background-color: gold;
+}
+
+.arrows {
+  display: flex;
+  gap: 10px;
+}
+
+.arrow {
+  background: rgba(0,0,0,0.4);
+  border: none;
+  color: white;
+  font-size: 2em;
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+
+/* ===== الإحصائيات ===== */
+.stats {
+  position: absolute;
+  bottom: 10px;
+  right: 20px;
+  display: flex;
+  gap: 25px;
+  color: white;
+  z-index: 10;
+}
+
+.stat .num {
+  display: block;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+
+.stat .lbl {
+  color: #ccc;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+@media (max-width: 768px) {
+  .stats {
+    flex-direction: column;
+    right: 10px;
+    bottom: 10px;
+  }
+}
+</style>
+
+<script>
+const slides = document.querySelectorAll('.banner-slide');
+const dots = document.querySelectorAll('.dot');
+let currentSlide = 0;
+
+function updateSlides(index) {
+  slides.forEach((s, i) => s.classList.toggle('active', i === index));
+  dots.forEach((d, i) => d.classList.toggle('active', i === index));
+}
+
+function nextSlide() {
+  currentSlide = (currentSlide + 1) % slides.length;
+  updateSlides(currentSlide);
+}
+function prevSlide() {
+  currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+  updateSlides(currentSlide);
+}
+
+document.getElementById('next').addEventListener('click', nextSlide);
+document.getElementById('prev').addEventListener('click', prevSlide);
+dots.forEach((dot, i) => dot.addEventListener('click', () => {
+  currentSlide = i;
+  updateSlides(currentSlide);
+}));
+setInterval(nextSlide, 5000);
+
+/* ===== النصوص ===== */
+const texts = [
+  "Arch stone",
+  "تصاميم فاخرة",
+  "GRC و GRB بأحدث التقنيات",
+  "زخارف مبتكرة تضيف فخامة لمشروعك",
+  "نحن نبتكر لمستقبل أجمل"
+];
+
+let textIndex = 0;
+const bannerText = document.getElementById("banner-text");
+
+function showNextText() {
+  bannerText.style.opacity = 0;
+  setTimeout(() => {
+    bannerText.textContent = texts[textIndex];
+    bannerText.style.opacity = 1;
+    textIndex = (textIndex + 1) % texts.length;
+  }, 500);
+}
+showNextText();
+setInterval(showNextText, 4000);
+</script>
+
+  <!-- ========================= SECTION: GRC ========================= -->
+  <section id="grc" class="section" aria-label="GRC">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker">خدمات</div>
+          <h2>واجهات GRC — تصاميم ومقاسات مخصصة</h2>
+          <p class="muted">معرض خاص بأعمال GRC — انزلق لتعرض أعمالنا وتفاصيل التنفيذ.</p>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="scrollToSection('#gallery-grc')">عرض معرض GRC</button>
+        </div>
+      </div>
+
+      <!-- GRC Gallery -->
+      <div id="gallery-grc" class="gallery-grid" aria-live="polite">
+        <!-- 20 عناصر كمثال كبير -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 1">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="GRC 1" loading="lazy">
+          <div class="caption">GRC — واجهة 1</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 2">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="GRC 2" loading="lazy">
+          <div class="caption">GRC — واجهة 2</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 3">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="GRC 3" loading="lazy">
+          <div class="caption">GRC — واجهة 3</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1494526585095-c41746248156?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 4">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1494526585095-c41746248156?q=80&w=1400&auto=format&fit=crop" alt="GRC 4" loading="lazy">
+          <div class="caption">GRC — واجهة 4</div>
+        </a>
+
+        <!-- نسخ متكررة لزيادة حجم المعرض (يمكنك استبدالها لاحقاً) -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 5">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="GRC 5" loading="lazy">
+          <div class="caption">GRC — واجهة 5</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 6">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="GRC 6" loading="lazy">
+          <div class="caption">GRC — واجهة 6</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 7">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1400&auto=format&fit=crop" alt="GRC 7" loading="lazy">
+          <div class="caption">GRC — واجهة 7</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 8">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1400&auto=format&fit=crop" alt="GRC 8" loading="lazy">
+          <div class="caption">GRC — واجهة 8</div>
+        </a>
+
+        <!-- إضافات حتى يكون المعرض كبير -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 9">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="GRC 9" loading="lazy">
+          <div class="caption">GRC — واجهة 9</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 10">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="GRC 10" loading="lazy">
+          <div class="caption">GRC — واجهة 10</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 11">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1400&auto=format&fit=crop" alt="GRC 11" loading="lazy">
+          <div class="caption">GRC — واجهة 11</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="GRC 12">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="GRC 12" loading="lazy">
+          <div class="caption">GRC — واجهة 12</div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= SECTION: GRB ========================= -->
+  <section id="grb" class="section" aria-label="GRB">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker">خدمات</div>
+          <h2>ترميم وتركيب GRB — حلول اقتصادية وقوية</h2>
+          <p class="muted">معرض خاص بأعمال GRB — أمثلة لترميم الواجهات وتحسين الشكل بتكلفة فعالة.</p>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="scrollToSection('#gallery-grb')">عرض معرض GRB</button>
+        </div>
+      </div>
+
+      <!-- GRB Gallery -->
+      <div id="gallery-grb" class="gallery-grid" aria-live="polite">
+        <!-- 12 عناصر كمثال -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 1">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="GRB 1" loading="lazy">
+          <div class="caption">GRB — ترميم 1</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 2">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="GRB 2" loading="lazy">
+          <div class="caption">GRB — ترميم 2</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 3">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="GRB 3" loading="lazy">
+          <div class="caption">GRB — ترميم 3</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 4">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="GRB 4" loading="lazy">
+          <div class="caption">GRB — ترميم 4</div>
+        </a>
+
+        <!-- نسخ لملء المعرض -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 5">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="GRB 5" loading="lazy">
+          <div class="caption">GRB — ترميم 5</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 6">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="GRB 6" loading="lazy">
+          <div class="caption">GRB — ترميم 6</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 7">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1400&auto=format&fit=crop" alt="GRB 7" loading="lazy">
+          <div class="caption">GRB — ترميم 7</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 8">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="GRB 8" loading="lazy">
+          <div class="caption">GRB — ترميم 8</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 9">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="GRB 9" loading="lazy">
+          <div class="caption">GRB — ترميم 9</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 10">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1400&auto=format&fit=crop" alt="GRB 10" loading="lazy">
+          <div class="caption">GRB — ترميم 10</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 11">
+          <div class="side-line" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="GRB 11" loading="lazy">
+          <div class="caption">GRB — ترميم 11</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="GRB 12">
+          <div class="side-line" aria-hidden="true"></div><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="GRB 12" loading="lazy">
+          <div class="caption">GRB — ترميم 12</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= SECTION: ZAKHRAF (زخارف جبسية) ========================= -->
+  <section id="zakhraf" class="section" aria-label="زخارف جبسية">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker">تصميم</div>
+          <h2>الزخارف الجبسية — تفاصيل ودقة</h2>
+          <p class="muted">معرض الزخارف — نقوش، حدود، عناصر ديكور داخلية وخارجية.</p>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="scrollToSection('#gallery-zakhraf')">عرض معرض الزخارف</button>
+        </div>
+      </div>
+
+      <div id="gallery-zakhraf" class="gallery-grid" aria-live="polite">
+        <!-- 16 عناصر -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=2000&auto=format&fit=crop" aria-label="Z 1">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 1" loading="lazy">
+          <div class="caption">زخرفة 1 — نقوش</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="Z 2">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 2" loading="lazy">
+          <div class="caption">زخرفة 2 — كورنيس</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="Z 3">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 3" loading="lazy">
+          <div class="caption">زخرفة 3 — تفاصيل</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="Z 4">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 4" loading="lazy">
+          <div class="caption">زخرفة 4 — تشطيب</div>
+        </a>
+
+        <!-- مكملات لتكبير المعرض -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="Z 5">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 5" loading="lazy">
+          <div class="caption">زخرفة 5 — بارز</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="Z 6">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 6" loading="lazy">
+          <div class="caption">زخرفة 6 — إطار</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=2000&auto=format&fit=crop" aria-label="Z 7">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 7" loading="lazy">
+          <div class="caption">زخرفة 7 — نقش</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="Z 8">
+          <div class="side-line"></div><img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 8" loading="lazy">
+          <div class="caption">زخرفة 8 — ديكور</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="Z 9">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 9" loading="lazy">
+          <div class="caption">زخرفة 9 — لمسات</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="Z 10">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 10" loading="lazy">
+          <div class="caption">زخرفة 10 — لمسات نهائية</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="Z 11">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 11" loading="lazy">
+          <div class="caption">زخرفة 11 — نماذج</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="Z 12">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="زخرفة 12" loading="lazy">
+          <div class="caption">زخرفة 12 — تركيب</div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= SECTION: SPECIAL (مشاريع خاصة) ========================= -->
+  <section id="special" class="section" aria-label="مشاريع خاصة">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker">مميزة</div>
+          <h2>مشاريع خاصة — عينات تنفيذ مميزة</h2>
+          <p class="muted">نماذج مشاريع خاصة نفخر بها — تصميمات مبتكرة وتنفيذ حرفي.</p>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="scrollToSection('#gallery-special')">عرض المشاريع الخاصة</button>
+        </div>
+      </div>
+
+      <div id="gallery-special" class="gallery-grid" aria-live="polite">
+        <!-- 12 عناصر -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="S 1">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 1" loading="lazy">
+          <div class="caption">خاص 1 — فندق</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="S 2">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 2" loading="lazy">
+          <div class="caption">خاص 2 — فيلا</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="S 3">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 3" loading="lazy">
+          <div class="caption">خاص 3 — فيلا</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="S 4">
+          <div class="side-line"></div><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 4" loading="lazy">
+          <div class="caption">خاص 4 — مشروع تجاري</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="S 5">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 5" loading="lazy">
+          <div class="caption">خاص 5 — مركز تجاري</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="S 6">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 6" loading="lazy">
+          <div class="caption">خاص 6 — مكتب إداري</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="S 7">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 7" loading="lazy">
+          <div class="caption">خاص 7 — فندق بوتيك</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="S 8">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 8" loading="lazy">
+          <div class="caption">خاص 8 — فيلا</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="S 9">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 9" loading="lazy">
+          <div class="caption">خاص 9 — مشروع تصميم</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="S 10">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 10" loading="lazy">
+          <div class="caption">خاص 10 — تصميماخلي</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="S 11">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 11" loading="lazy">
+          <div class="caption">خاص 11 — تصميم وإخراج</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="S 12">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="مشروع خاص 12" loading="lazy">
+          <div class="caption">خاص 12 — عينة تنفيذ</div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= SECTION: GENERAL GALLERY (المعرض العام) ========================= -->
+  <section id="gallery" class="section" aria-label="المعرض العام">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker">المعرض</div>
+          <h2>المعرض العام — مجموعتنا الكاملة</h2>
+          <p class="muted">مجموعة كبيرة من الأعمال المتنوعة — اضغط على أي صورة لعرضها بالحجم الكامل.</p></div>
+        <div>
+          <button class="btn-ghost" onclick="openAllLightbox()">عرض أول صورة</button>
+        </div>
+      </div>
+
+      <div class="gallery-grid" id="galleryAll" aria-live="polite">
+        <!-- نضيف 36 عنصر لعرض معرض ضخم -->
+        <!-- يمكن استبدال كل رابط بصورة محلية لاحقاً -->
+        <!-- 1..12 -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="A 1">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="عام 1" loading="lazy">
+          <div class="caption">عام 1 — واجهات</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="A 2">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="عام 2" loading="lazy">
+          <div class="caption">عام 2 — زخارف</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="A 3">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="عام 3" loading="lazy">
+          <div class="caption">عام 3 — تشطيبات</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="A 4">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="عام 4" loading="lazy">
+          <div class="caption">عام 4 — مشروع فاخر</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="A 5">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="عام 5" loading="lazy">
+          <div class="caption">عام 5 — زخارف</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=2000&auto=format&fit=crop" aria-label="A 6">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1400&auto=format&fit=crop" alt="عام 6" loading="lazy">
+          <div class="caption">عام 6 — نقوش</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="A 7">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="عام 7" loading="lazy">
+          <div class="caption">عام 7 — تفاصيل</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="A 8">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="عام 8" loading="lazy">
+          <div class="caption">عام 8 — تصميم داخلي</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="A 9">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="عام 9" loading="lazy">
+          <div class="caption">عام 9 — تشطيبات</div>
+        </a><a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="A 10">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="عام 10" loading="lazy">
+          <div class="caption">عام 10 — واجهات</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="A 11">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="عام 11" loading="lazy">
+          <div class="caption">عام 11 — واجهات حجرية</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="A 12">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="عام 12" loading="lazy">
+          <div class="caption">عام 12 — مشروع متكامل</div>
+        </a>
+
+        <!-- 13..24 -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="A 13">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="عام 13" loading="lazy">
+          <div class="caption">عام 13 — زخارف</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=2000&auto=format&fit=crop" aria-label="A 14">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1400&auto=format&fit=crop" alt="عام 14" loading="lazy">
+          <div class="caption">عام 14 — نقش</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="A 15">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="عام 15" loading="lazy">
+          <div class="caption">عام 15 — تفصيل</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="A 16">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="عام 16" loading="lazy">
+          <div class="caption">عام 16 — تنفيذ داخلي</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="A 17">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="عام 17" loading="lazy">
+          <div class="caption">عام 17 — أعمال داخلية</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="A 18">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="عام 18" loading="lazy">
+          <div class="caption">عام 18 — تشطيب خارجي</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="A 19">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="عام 19" loading="lazy">
+          <div class="caption">عام 19 — واجهة حجرية</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="A 20">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="عام 20" loading="lazy">
+          <div class="caption">عام 20 — مشروع متكامل</div>
+        </a>
+
+        <!-- 21..36 -->
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="A 21">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="عام 21" loading="lazy">
+          <div class="caption">عام 21 — زخارف</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=2000&auto=format&fit=crop" aria-label="A 22">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1400&auto=format&fit=crop" alt="عام 22" loading="lazy">
+          <div class="caption">عام 22 — نقش</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="A 23">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="عام 23" loading="lazy">
+          <div class="caption">عام 23 — تفاصيل</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="A 24">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="عام 24" loading="lazy">
+          <div class="caption">عام 24 — تنفيذ داخلي</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="A 25">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="عام 25" loading="lazy">
+          <div class="caption">عام 25 — تشطيبات</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="A 26">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="عام 26" loading="lazy">
+          <div class="caption">عام 26 — واجهات</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="A 27">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="عام 27" loading="lazy">
+          <div class="caption">عام 27 — واجهات حجرية</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="A 28">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="عام 28" loading="lazy">
+          <div class="caption">عام 28 — مشروع فاخر</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=2000&auto=format&fit=crop" aria-label="A 29">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505691723518-36a8b6a56c08?q=80&w=1400&auto=format&fit=crop" alt="عام 29" loading="lazy">
+          <div class="caption">عام 29 — زخارف</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=2000&auto=format&fit=crop" aria-label="A 30">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1400&auto=format&fit=crop" alt="عام 30" loading="lazy">
+          <div class="caption">عام 30 — نقش</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop" aria-label="A 31">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="عام 31" loading="lazy">
+          <div class="caption">عام 31 — تفاصيل</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2000&auto=format&fit=crop" aria-label="A 32">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop" alt="عام 32" loading="lazy">
+          <div class="caption">عام 32 — تنفيذ داخلي</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2000&auto=format&fit=crop" aria-label="A 33">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1400&auto=format&fit=crop" alt="عام 33" loading="lazy">
+          <div class="caption">عام 33 — تشطيبات</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=2000&auto=format&fit=crop" aria-label="A 34">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?q=80&w=1400&auto=format&fit=crop" alt="عام 34" loading="lazy">
+          <div class="caption">عام 34 — واجهات</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=2000&auto=format&fit=crop" aria-label="A 35">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="عام 35" loading="lazy">
+          <div class="caption">عام 35 — واجهات حجرية</div>
+        </a>
+
+        <a class="gallery-item" href="#" data-full="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2000&auto=format&fit=crop" aria-label="A 36">
+          <div class="side-line"></div>
+          <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt="عام 36" loading="lazy">
+          <div class="caption">عام 36 — مشروع كامل</div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= CONTACT / QUICK (مربع تواصل سريع) ========================= -->
+  <section id="contact" class="section" aria-label="تواصل سريع">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="kicker">تواصل</div>
+          <h2>تواصل معنا — اطلب عرض أو استفسار</h2>
+          <p class="muted">مُتاح عبر الواتساب أو البريد. اكتب اسم المشروع والمساحة وسنرد عليك.</p>
+        </div>
+        <div>
+          <a class="btn-gold" href="https://wa.me/201204441650" target="_blank">تواصل عبر واتساب</a>
+        </div>
+      </div>
+
+      
+            
+
+            <div style="display:flex; gap:12px;">
+              <button class="btn-gold" type="submit"><a href="https://share.google/H0PwpXYUc9OHiCQjU" target="_blank">شاهد موقع Arch Stone على الخريطة</a></button>
+              <button class="btn-ghost" type="button" onclick="document.getElementById('contactForm').reset()"><a href="tel:+201204441650">اتصل بنا:</a></button>
+            </div>
+          </div>
+        </form>
+
+        <aside class="card" style="padding:18px;">
+          <h3 style="margin-top:0;color:var(--gold-1)">معلومات سريعة</h3>
+          <p class="muted" style="margin-top:6px">العنوان: شارع التصميم، القاهرة — مكتب Arch Stone</p>
+          <p class="muted">الهاتف: <strong>01204441650</strong></p>
+          <p class="muted">البريد: <strong>info@archstone.example</strong></p>
+
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <a class="btn-ghost" href="https://facebook.com" target="_blank">فيسبوك</a>
+            <a class="btn-ghost" href="https://instagram.com" target="_blank">انستجرام</a>
+            <a class="btn-ghost" href="https://wa.me/201204441650" target="_blank">واتساب</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= LIGHTBOX ========================= -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-hidden="true">
+    <div class="frame">
+      <button class="close" onclick="closeLightbox()" aria-label="إغلاق">✕</button>
+      <img id="lightboxImg" src="" alt="صورة من المعرض">
+    </div>
+  </div>
+
+  <!-- ========================= FOOTER ========================= -->
+  <footer>
+    <div class="container">
+      <div class="foot-grid">
+        <div>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div class="logo">AS</div>
+            <div>
+              <div style="font-weight:900; color:var(--gold-1)">Arch Stone</div>
+              <div class="muted">GRC • GRB • زخارف جبسية</div>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:12px">نحو واجهات أكثر أناقة بلمسات ذهبية وتنفيذ احترافي.</p>
+        </div>
+
+        <div>
+          <div style="font-weight:800;margin-bottom:8px;color:var(--gold-1)">روابط سريعة</div>
+          <ul style="display:grid;gap:8px">
+            <li><a href="#home">الرئيسية</a></li>
+            <li><a href="#grc">GRC</a></li>
+            <li><a href="#grb">GRB</a></li>
+            <li><a href="#zakhraf">زخارف</a></li>
+            <li><a href="#special">مشاريع خاصة</a></li>
+            <li><a href="#gallery">المعرض العام</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div style="font-weight:800;margin-bottom:8px;color:var(--gold-1)">تواصل سريع</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn-ghost" href="https://facebook.com" target="_blank">فيسبوك</a>
+            <a class="btn-ghost" href="https://wa.me/201204441650" target="_blank">واتساب</a>
+            <a class="btn-ghost" href="https://instagram.com" target="_blank">انستجرام</a>
+          </div>
+          <p class="muted" style="margin-top:12px">حقوق الملكية ©️ Arch Stone — جميع الحقوق محفوظة</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================= SCRIPTS ========================= -->
+  <script>/* ============================================================
+       Helper utilities
+       ============================================================ */
+    function scrollToSection(hash){
+      try {
+        const el = document.querySelector(hash);
+        if(!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY - 70;
+        window.scrollTo({ top, behavior: 'smooth' });
+      } catch(e) { console.warn(e); }
+    }
+    function scrollToTop(){ window.scrollTo({ top:0, behavior:'smooth' }); }
+
+    /* ============================================================
+       Banner Slider (Fade effect) — 5 slides — auto every 5s
+       - toggles .show class for the visible slide
+       - pause on hover, resume on leave
+       - dots and arrows control
+       ============================================================ */
+    (function(){
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const dots = Array.from(document.querySelectorAll('.dot'));
+      const prevBtn = document.getElementById('prev');
+      const nextBtn = document.getElementById('next');
+      let idx = 0;
+      const delay = 5000;
+      let timer = null;
+
+      function show(i){
+        slides.forEach((s, j) => s.classList.toggle('show', j === i));
+        dots.forEach((d, j) => {
+          d.classList.toggle('active', j === i);
+          d.setAttribute('aria-selected', String(j === i));
+        });
+        idx = i;
+      }
+
+      function next(){ show((idx + 1) % slides.length); }
+      function prev(){ show((idx - 1 + slides.length) % slides.length); }
+
+      // start auto
+      timer = setInterval(next, delay);
+
+      const hero = document.querySelector('.hero');
+      if(hero){
+        hero.addEventListener('mouseenter', ()=> clearInterval(timer));
+        hero.addEventListener('mouseleave', ()=> timer = setInterval(next, delay));
+      }
+
+      // dots click
+      dots.forEach(d => d.addEventListener('click', ()=>{
+        const i = Number(d.dataset.index || 0);
+        show(i);
+        clearInterval(timer);
+        timer = setInterval(next, delay);
+      }));
+
+      // arrows
+      if(nextBtn) nextBtn.addEventListener('click', ()=> { next(); clearInterval(timer); timer = setInterval(next, delay); });
+      if(prevBtn) prevBtn.addEventListener('click', ()=> { prev(); clearInterval(timer); timer = setInterval(next, delay); });
+
+      // init
+      show(0);
+    })();
+
+    /* ============================================================
+       Gallery: IntersectionObserver for side-line reveal + lightbox
+       - Adds .show-line when item enters viewport (only once)
+       - Clicking opens lightbox with the full image (data-full)
+       - Keyboard accessible (Enter key)
+       ============================================================ */
+    (function(){
+      const items = Array.from(document.querySelectorAll('.gallery-item'));
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+
+      const io = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting){
+            entry.target.classList.add('show-line');
+            observer.unobserve(entry.target); // reveal once
+          }
+        });
+      }, { threshold: 0.14 });
+
+      items.forEach(item => {
+        io.observe(item);
+
+        // click to open lightbox
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          const src = item.dataset.full || item.querySelector('img').src;
+          openLightbox(src);
+        });
+
+        // keyboard support
+        item.setAttribute('tabindex', '0');
+        item.addEventListener('keypress', (e) => { if(e.key === 'Enter') item.click(); });
+      });
+
+      window.openAllLightbox = function(){
+        if(items.length){
+          const src = items[0].dataset.full || items[0].querySelector('img').src;
+          openLightbox(src);
+        }
+      };
+
+      function openLightbox(src){
+        if(!lightbox || !lightboxImg) return;lightboxImg.src = src;
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden','false');
+        document.body.style.overflow = 'hidden';
+      }
+      window.closeLightbox = function(){
+        if(!lightbox || !lightboxImg) return;
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden','true');
+        lightboxImg.src = '';
+        document.body.style.overflow = '';
+      };
+
+      // close on background click or ESC
+      if(lightbox){
+        lightbox.addEventListener('click', (e) => { if(e.target === lightbox) closeLightbox(); });
+      }
+      document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeLightbox(); });
+    })();
+
+    /* ============================================================
+       Contact form (demo) — stores in sessionStorage for privacy
+       - This is placeholder: replace with real endpoint when ready
+       ============================================================ */
+    function submitContact(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if(!name || !phone) { alert('من فضلك املأ الاسم والهاتف'); return; }
+
+      try {
+        const log = JSON.parse(sessionStorage.getItem('archstone_contacts') || '[]');
+        log.push({ name, phone, message, t: new Date().toISOString() });
+        sessionStorage.setItem('archstone_contacts', JSON.stringify(log));
+      } catch(e){ /* ignore */ }
+
+      alert('تم إرسال بياناتك — سنعاود التواصل قريبا');
+      document.getElementById('contactForm').reset();
+    }
+
+    /* ============================================================
+       Accessibility: show focus outlines for keyboard users
+       ============================================================ */
+    (function(){
+      function handleFirstTab(e){
+        if(e.key === 'Tab'){
+          document.documentElement.classList.add('show-focus');
+          window.removeEventListener('keydown', handleFirstTab);
+        }
+      }
+      window.addEventListener('keydown', handleFirstTab);
+    })();
+
+    /* ============================================================
+       End of scripts
+       - تعديل الصور: استبدل روابط Unsplash بالمسارات المحلية images/xxx.jpg
+       - يمكنك أيضاً تقليل عدد العناصر في المعارض لتسريع التحميل
+       ============================================================ */
+  </script>
+</body>
+</html>
+
+
+
